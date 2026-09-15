@@ -1,12 +1,12 @@
 import { useMemo, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import {
-  AlertTriangle, BarChart3, Bell, Boxes, Building2, CalendarDays, CheckCircle2, ChevronDown,
-  ChevronRight, CircleDollarSign, ClipboardCheck, Clock3, Container, FileCheck2, FileText,
+  AlertTriangle, Bell, Building2, CalendarDays,
+  ChevronRight, Clock3, Container, FileCheck2, FileText,
   Gauge, LayoutDashboard, Menu, MoreHorizontal, PackageCheck, PanelLeftClose, Plus, Search,
-  Send, Settings, ShieldCheck, Ship, ShipWheel, Sparkles, Truck, Users, X, Zap,
+  Send, Settings, ShieldCheck, ShipWheel, Sparkles, Truck, Users, X, Zap,
 } from "lucide-react";
-import { Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { Area, AreaChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -39,16 +39,16 @@ export function Workspace() {
   function addShipment(shipment: Shipment){ setShipments([shipment,...shipments]); toast.success(`Shipment ${shipment.shipment_no} berhasil dibuat`); }
 
   return <div className="min-h-screen bg-workspace">
-    {sidebarOpen && <button className="fixed inset-0 z-30 bg-overlay lg:hidden" onClick={closeSidebar} aria-label="Tutup navigasi" />}
+    {sidebarOpen && <Button variant="ghost" className="fixed inset-0 z-30 h-auto w-auto rounded-none bg-overlay lg:hidden" onClick={closeSidebar} aria-label="Tutup navigasi" />}
     <aside className={`sidebar ${sidebarOpen?"translate-x-0":"-translate-x-full"}`}>
       <div className="flex h-16 items-center justify-between border-b border-sidebar-border px-5">
         <div className="flex items-center gap-3"><div className="brand-mark"><ShipWheel/></div><div><p className="font-display font-bold">ImpoClear</p><p className="text-[10px] text-sidebar-foreground/50">ENTERPRISE</p></div></div>
         <Button variant="ghost" size="icon" className="text-sidebar-foreground lg:hidden" onClick={closeSidebar}><X/></Button>
       </div>
       <nav className="flex-1 overflow-y-auto px-3 py-5">
-        {nav.map(section=><div key={section.group} className="mb-6"><p className="px-3 pb-2 text-[10px] font-semibold text-sidebar-foreground/40">{section.group}</p>{section.items.map(item=>{const Icon=item.icon; const selectable=item.id!=="settings"; return <button key={item.id} onClick={()=>selectable&&setView(item.id as View)} className={`nav-item ${view===item.id?"nav-item-active":""}`}><Icon/><span>{item.label}</span>{"count" in item&&<span className="nav-count">{item.count}</span>}</button>})}</div>)}
+        {nav.map(section=><div key={section.group} className="mb-6"><p className="px-3 pb-2 text-[10px] font-semibold text-sidebar-foreground/40">{section.group}</p>{section.items.map(item=>{const Icon=item.icon; const selectable=item.id!=="settings"; return <Button variant="ghost" key={item.id} onClick={()=>selectable&&setView(item.id as View)} className={`nav-item ${view===item.id?"nav-item-active":""}`}><Icon/><span>{item.label}</span>{"count" in item&&<span className="nav-count">{item.count}</span>}</Button>})}</div>)}
       </nav>
-      <div className="border-t border-sidebar-border p-3"><button onClick={signOut} className="flex w-full items-center gap-3 rounded-md p-2 text-left hover:bg-sidebar-accent"><div className="flex size-9 items-center justify-center rounded-md bg-sidebar-primary text-xs font-bold text-sidebar-primary-foreground">AD</div><div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold">Admin Demo</p><p className="truncate text-xs text-sidebar-foreground/50">Administrator</p></div><ChevronRight className="size-4"/></button></div>
+      <div className="border-t border-sidebar-border p-3"><Button variant="ghost" onClick={signOut} className="h-auto w-full justify-start gap-3 p-2 text-left"><div className="flex size-9 items-center justify-center rounded-md bg-sidebar-primary text-xs font-bold text-sidebar-primary-foreground">AD</div><div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold">Admin Demo</p><p className="truncate text-xs text-sidebar-foreground/50">Administrator</p></div><ChevronRight className="size-4"/></Button></div>
     </aside>
     <div className="lg:pl-64">
       <header className="sticky top-0 z-20 flex h-16 items-center gap-4 border-b bg-background/95 px-4 backdrop-blur sm:px-6">
@@ -72,7 +72,7 @@ function Overview({shipments}:{shipments:Shipment[]}) {
     {label:"Demurrage risk",value:"3",delta:"Rp 42,8 jt",icon:AlertTriangle,tone:"danger"},
   ];
   return <div className="space-y-6 animate-enter">
-    <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{kpis.map(({label,value,delta,icon:Icon,tone})=><div className="metric-card" key={label}><div className={`metric-icon tone-${tone}`}><Icon/></div><div className="min-w-0"><p className="text-xs font-medium text-muted-foreground">{label}</p><div className="mt-1 flex items-end gap-2"><strong className="font-display text-2xl">{value}</strong><span className={`mb-1 text-[11px] font-semibold text-${tone}`}>{delta}</span></div></div></div>)}</section>
+    <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{kpis.map(({label,value,delta,icon:Icon,tone})=><div className="metric-card" key={label}><div className={`metric-icon tone-${tone}`}><Icon/></div><div className="min-w-0"><p className="text-xs font-medium text-muted-foreground">{label}</p><div className="mt-1 flex items-end gap-2"><strong className="font-display text-2xl">{value}</strong><span className={`metric-delta tone-${tone}`}>{delta}</span></div></div></div>)}</section>
     <section className="panel p-5"><div className="mb-5 flex items-center justify-between"><div><h2 className="section-title">Clearance pipeline</h2><p className="section-subtitle">28 shipment aktif di seluruh workflow</p></div><Button variant="ghost" size="sm">Lihat semua <ChevronRight/></Button></div><div className="pipeline">{[["Intake",4,"info"],["Doc Review",5,"warning"],["PIB",7,"info"],["Customs",6,"danger"],["DO & Pickup",3,"success"],["Delivery",3,"success"]].map(([label,count,tone],i)=><div className="pipeline-stage" key={String(label)}><div className="flex items-center justify-between"><span className={`stage-dot tone-${tone}`}/><span className="text-[10px] text-muted-foreground">0{i+1}</span></div><strong className="mt-6 block font-display text-2xl">{count}</strong><span className="text-xs text-muted-foreground">{label}</span></div>)}</div></section>
     <section className="grid gap-6 xl:grid-cols-[1.55fr_1fr]">
       <div className="panel p-5"><div className="mb-3 flex items-center justify-between"><div><h2 className="section-title">Monthly clearance</h2><p className="section-subtitle">Shipment selesai vs target</p></div><Badge variant="outline">YTD 604</Badge></div><div className="h-64"><ResponsiveContainer width="100%" height="100%"><AreaChart data={monthlyData}><defs><linearGradient id="clearance" x1="0" y1="0" x2="0" y2="1"><stop offset="5%" stopColor="var(--chart-2)" stopOpacity={.3}/><stop offset="95%" stopColor="var(--chart-2)" stopOpacity={0}/></linearGradient></defs><CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--border)"/><XAxis dataKey="month" tickLine={false} axisLine={false} fontSize={11}/><YAxis tickLine={false} axisLine={false} fontSize={11}/><Tooltip/><Area type="monotone" dataKey="clearance" stroke="var(--chart-2)" strokeWidth={2} fill="url(#clearance)"/><Area type="monotone" dataKey="target" stroke="var(--muted-foreground)" strokeDasharray="4 4" fill="transparent"/></AreaChart></ResponsiveContainer></div></div>
