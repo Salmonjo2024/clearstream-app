@@ -32,8 +32,8 @@ function AuthPage() {
       ? await supabase.auth.signInWithPassword({ email: form.email, password: form.password })
       : await supabase.auth.signUp({ email: form.email, password: form.password, options: { data: { full_name: form.name }, emailRedirectTo: window.location.origin + "/dashboard" } });
     setLoading(false);
-    if (result.error) return toast.error(result.error.message);
-    if (mode === "signup" && !result.data.session) return toast.success("Periksa email Anda untuk mengonfirmasi akun.");
+    if (result.error) { toast.error(result.error.message); return; }
+    if (mode === "signup" && !result.data.session) { toast.success("Periksa email Anda untuk mengonfirmasi akun."); return; }
     navigate({ to: "/dashboard" });
   }
 
@@ -70,7 +70,7 @@ function AuthPage() {
         </form>
         <div className="my-6 flex items-center gap-3 text-xs text-muted-foreground"><span className="h-px flex-1 bg-border"/>ATAU<span className="h-px flex-1 bg-border"/></div>
         <Button variant="outline" className="h-11 w-full" onClick={googleSignIn}><span className="google-dot">G</span>Lanjutkan dengan Google</Button>
-        <p className="mt-7 text-center text-sm text-muted-foreground">{mode === "signin"?"Belum punya akun?":"Sudah punya akun?"} <button className="font-semibold text-info" onClick={()=>setMode(mode === "signin"?"signup":"signin")}>{mode === "signin"?"Daftar sekarang":"Masuk"}</button></p>
+        <div className="mt-7 flex items-center justify-center gap-1 text-sm text-muted-foreground"><span>{mode === "signin"?"Belum punya akun?":"Sudah punya akun?"}</span><Button type="button" variant="link" className="h-auto p-0 text-info" onClick={()=>setMode(mode === "signin"?"signup":"signin")}>{mode === "signin"?"Daftar sekarang":"Masuk"}</Button></div>
       </div>
     </section>
   </main>;
