@@ -30,7 +30,7 @@ export async function compareShipmentDocuments(client:SupabaseClient<Database>,u
     if(total>30*1024*1024) throw new Error("Total PDF pemeriksaan maksimal 30 MB.");
     content.push({type:"file",data:Buffer.from(await file.arrayBuffer()).toString("base64"),filename:doc.file_name,mediaType:"application/pdf"});
   }
-  const key=process.env.LOVABLE_API_KEY;
+  const key=process.env['LOVABLE_API_KEY'];
   if(!key) throw new Error("Layanan AI belum dikonfigurasi.");
   const lock=await supabaseAdmin.from("shipment_workflow").update({ai_status:"checking"}).eq("shipment_id",shipmentId).neq("ai_status","checking").select("shipment_id");
   if(lock.error || !lock.data?.length) throw new Error("Pemeriksaan masih berjalan.");
@@ -39,7 +39,7 @@ export async function compareShipmentDocuments(client:SupabaseClient<Database>,u
     let comparison;
     try { comparison=await result.output; } catch(e) {
       if(!NoObjectGeneratedError.isInstance(e)) throw e;
-      try { comparison=comparisonSchema.parse(JSON.parse(e.text)); } catch { throw new Error("Hasil AI tidak dapat divalidasi. Dokumen belum dinyatakan cocok."); }
+      try { comparison=comparisonSchema.parse(JSON.parse(e.text ?? "")); } catch { throw new Error("Hasil AI tidak dapat divalidasi. Dokumen belum dinyatakan cocok."); }
     }
     const status=comparisonStatus(comparison);
     const save=await supabaseAdmin.from("shipment_workflow").update({ai_status:status,ai_result:comparison as unknown as Json,checked_at:new Date().toISOString()}).eq("shipment_id",shipmentId);

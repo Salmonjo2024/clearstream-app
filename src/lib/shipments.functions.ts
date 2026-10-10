@@ -37,9 +37,9 @@ export const registerDocument = createServerFn({method:"POST"}).middleware([requ
   // Elevated writes are restricted to verified workflow transitions, never client-supplied AI results.
   const {supabaseAdmin}=await import("@/integrations/supabase/client.server");
   if(data.group==="final_draft_pib") {
-    const pib=await supabaseAdmin.from("pib_submissions").insert({shipment_id:shipment.id,pib_number:data.aju,status:"draft",submitted_by:context.userId});
+    const pib=await supabaseAdmin.from("pib_submissions").insert({shipment_id:shipment.id,pib_number:data.aju ?? null,status:"draft",submitted_by:context.userId});
     if(pib.error) throw new Error(pib.error.message);
-    const w=await supabaseAdmin.from("shipment_workflow").upsert({shipment_id:shipment.id,stage:"review",aju_number:data.aju,draft_document_id:result.data.id,ai_status:"unchecked",ai_result:null,checked_at:null});
+    const w=await supabaseAdmin.from("shipment_workflow").upsert({shipment_id:shipment.id,stage:"review",aju_number:data.aju ?? null,draft_document_id:result.data.id,ai_status:"unchecked",ai_result:null,checked_at:null});
     if(w.error) throw new Error(w.error.message);
   } else if(data.group==="final_document") {
     const w=await supabaseAdmin.from("shipment_workflow").update({ai_status:"unchecked",ai_result:null,checked_at:null}).eq("shipment_id",shipment.id);

@@ -1,4 +1,6 @@
-import { describe, expect, test } from "bun:test";
+import { describe, it as test } from "node:test";
+import { strict as assert } from "node:assert";
+const expect = (actual: unknown) => ({ toBe: (expected: unknown) => assert.equal(actual, expected) });
 import { comparisonStatus, queueFor } from "./shipment-workflow";
 describe("Customer Service queues", () => {
   test("created shipments without PIB appear in New Shipment", () => expect(queueFor(null, false)).toBe("new"));
