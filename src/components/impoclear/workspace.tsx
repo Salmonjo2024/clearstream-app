@@ -44,7 +44,7 @@ export function Workspace() {
 
   return <div className="min-h-screen bg-workspace">
     {sidebarOpen && <Button variant="ghost" className="fixed inset-0 z-30 h-auto w-auto rounded-none bg-overlay lg:hidden" onClick={closeSidebar} aria-label="Tutup navigasi" />}
-    <aside className={`sidebar ${sidebarOpen?"translate-x-0":"-translate-x-full"}`}>
+    <aside className={`sidebar lg:translate-x-0 ${sidebarOpen?"translate-x-0":"-translate-x-full"}`}>
       <div className="flex h-16 items-center justify-between border-b border-sidebar-border px-5">
         <div className="flex items-center gap-3"><div className="brand-mark"><ShipWheel/></div><div><p className="font-display font-bold">ImpoClear</p><p className="text-[10px] text-sidebar-foreground/50">ENTERPRISE</p></div></div>
         <Button variant="ghost" size="icon" className="text-sidebar-foreground lg:hidden" onClick={closeSidebar}><X/></Button>
