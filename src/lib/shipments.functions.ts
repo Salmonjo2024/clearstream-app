@@ -21,7 +21,7 @@ export const createShipment = createServerFn({method:"POST"}).middleware([requir
   if(result.error) throw new Error(result.error.message);
   return result.data;
 });
-export const registerDocument = createServerFn({method:"POST"}).middleware([requireSupabaseAuth]).inputValidator(z.object({shipmentId:z.string().uuid(),group:z.enum(documentGroups),path:z.string().max(500),name:z.string().min(1).max(200),aju:z.string().max(100).optional()})).handler(async ({data,context})=>{
+export const registerDocument = createServerFn({method:"POST"}).middleware([requireSupabaseAuth]).inputValidator(z.object({shipmentId:z.string().uuid(),group:z.enum(documentGroups),path:z.string().max(500),name:z.string().min(1).max(200),aju:z.string().max(100).optional(),batch:z.string().uuid()})).handler(async ({data,context})=>{
   const {data:shipment}=await context.supabase.from("shipments").select("id").eq("id",data.shipmentId).single();
   if(!shipment || !data.path.startsWith(`${shipment.id}/`)) throw new Error("Shipment tidak dapat diakses.");
   if(data.group==="final_draft_pib") {
@@ -32,7 +32,7 @@ export const registerDocument = createServerFn({method:"POST"}).middleware([requ
   const {data:file,error:fileError}=await context.supabase.storage.from("shipment-documents").download(data.path);
   if(fileError || !file || file.size===0 || file.size>20*1024*1024) throw new Error("Dokumen tidak tersedia atau melebihi 20 MB.");
   if(await file.slice(0,5).text()!=="%PDF-") throw new Error("Dokumen harus berupa PDF yang valid.");
-  const result=await context.supabase.from("shipment_documents").insert({shipment_id:shipment.id,document_type:data.group,file_name:data.name,storage_path:data.path,uploaded_by:context.userId}).select().single();
+  const result=await context.supabase.from("shipment_documents").insert({shipment_id:shipment.id,document_type:data.group,file_name:data.name,storage_path:data.path,uploaded_by:context.userId,notes:data.batch}).select().single();
   if(result.error) throw new Error(result.error.message);
   // Elevated writes are restricted to verified workflow transitions, never client-supplied AI results.
   const {supabaseAdmin}=await import("@/integrations/supabase/client.server");

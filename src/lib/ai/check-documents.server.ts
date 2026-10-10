@@ -13,8 +13,8 @@ export async function compareShipmentDocuments(client:SupabaseClient<Database>,u
   const {data:docs,error}=await client.from("shipment_documents").select("*").eq("shipment_id",shipmentId).order("uploaded_at",{ascending:false});
   if(error) throw new Error(error.message);
   const draft=docs?.find(d=>d.id===w.draft_document_id);
-  // Latest upload batch: every final file uploaded after the current draft is included.
-  const finals=docs?.filter(d=>d.document_type==="final_document" && d.uploaded_at>=(draft?.uploaded_at ?? "")) ?? [];
+  const latest=docs?.find(d=>d.document_type==="final_document");
+  const finals=docs?.filter(d=>d.document_type==="final_document" && d.notes===latest?.notes && d.uploaded_at>=(draft?.uploaded_at ?? "")) ?? [];
   if(!draft?.storage_path || !finals.length) throw new Error("Unggah Final Document untuk draft PIB ini.");
   const {supabaseAdmin}=await import("@/integrations/supabase/client.server");
   const {data:state}=await supabaseAdmin.from("ai_service_state").select("*").eq("id","document-check").maybeSingle();
