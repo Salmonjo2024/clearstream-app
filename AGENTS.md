@@ -13,3 +13,4 @@
 - Keep AI document comparison in server-only modules using the shared Responses helper; only server-validated results may update workflow checking state.
 - Store uploads in private shipment-scoped storage and register their destination and batch in document metadata, so corrections replace the comparison batch without deleting audit history.
 - External portal links are manual handoffs until official API contracts are supplied; never simulate successful transmission.
+- Build PIB workspace rows from the authenticated query's latest persisted PIB and workflow Aju, never demo records or invented external sync; this keeps the workspace traceable to accessible records.

@@ -10,9 +10,9 @@ import { lovable } from "@/integrations/lovable";
 
 export const Route = createFileRoute("/auth")({
   head: () => ({ meta: [
-    { title: "Masuk — ImpoClear Enterprise" },
-    { name: "description", content: "Masuk ke workspace customs clearance dan logistics management ImpoClear Enterprise." },
-    { property: "og:title", content: "Masuk — ImpoClear Enterprise" },
+    { title: "Masuk — Customate69" },
+    { name: "description", content: "Masuk ke workspace customs clearance dan logistics management Customate69." },
+    { property: "og:title", content: "Masuk — Customate69" },
     { property: "og:description", content: "Akses workflow customs clearance impor end-to-end." },
     { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
   ] }),
@@ -46,7 +46,7 @@ function AuthPage() {
   return <main className="auth-shell min-h-screen">
     <section className="auth-story hidden lg:flex">
       <div className="relative z-10 max-w-xl">
-        <div className="mb-14 flex items-center gap-3"><div className="brand-mark"><ShipWheel /></div><div><p className="font-display text-xl font-bold">ImpoClear</p><p className="text-xs text-sidebar-foreground/60">ENTERPRISE</p></div></div>
+        <div className="mb-14 flex items-center gap-3"><div className="brand-mark"><ShipWheel /></div><p className="font-display text-xl font-bold">Customate69</p></div>
         <p className="mb-4 text-sm font-semibold uppercase text-success">Customs intelligence platform</p>
         <h1 className="font-display text-5xl font-bold leading-tight">Kendalikan setiap tahap impor, dari dokumen hingga delivery.</h1>
         <p className="mt-6 max-w-lg text-base leading-7 text-sidebar-foreground/70">Satu sumber data untuk tim customer service, PIB, customs, dan operasi—dengan visibilitas real-time untuk semua pihak.</p>
@@ -58,7 +58,7 @@ function AuthPage() {
     </section>
     <section className="flex min-h-screen items-center justify-center bg-background px-6 py-12">
       <div className="w-full max-w-sm">
-        <div className="mb-9 lg:hidden"><div className="flex items-center gap-3"><div className="brand-mark"><ShipWheel /></div><p className="font-display text-xl font-bold">ImpoClear Enterprise</p></div></div>
+        <div className="mb-9 lg:hidden"><div className="flex items-center gap-3"><div className="brand-mark"><ShipWheel /></div><p className="font-display text-xl font-bold">Customate69</p></div></div>
         <p className="text-sm font-semibold text-info">PORTAL OPERASIONAL</p>
         <h2 className="mt-2 font-display text-3xl font-bold">{mode === "signin" ? "Selamat datang kembali" : "Buat akun perusahaan"}</h2>
         <p className="mt-2 text-sm text-muted-foreground">{mode === "signin" ? "Masuk untuk melanjutkan pekerjaan clearance Anda." : "Mulai kelola proses impor dalam satu workspace."}</p>
