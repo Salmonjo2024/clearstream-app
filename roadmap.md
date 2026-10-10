@@ -1,6 +1,6 @@
 # Shipment and CS workflow
-- [ ] Rename the application to Customate69 and replace PIB & Customs demo rows with persisted Aju records.
-- [ ] Match the Incustoms listaju display and automatically receive created PIB/Aju — requires accessible reference and official integration contract.
+- [x] Rename the application to Customate69 and replace PIB & Customs demo rows with persisted PIB/workflow Aju records; four focused tests pass and signed-in empty list/portal link verified without runtime errors.
+- [ ] Match the Incustoms listaju display and automatically receive created PIB/Aju — blocked: reference requires login; user must supply a screenshot and official integration documentation/access. Local rows are explicitly marked unsynchronized.
 - [x] Persist Create Shipment and its two upload groups; open external portals without claiming automatic delivery.
 - [x] Replace CS demo columns with shipment/PIB/AI-driven queues and final document uploads.
 - [x] Add authenticated PDF comparison with persisted results and seven passing workflow tests; live PDF tests confirm matching and mismatching BL data.
