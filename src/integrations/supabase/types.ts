@@ -14,6 +14,27 @@ export type Database = {
   }
   public: {
     Tables: {
+      ai_service_state: {
+        Row: {
+          id: string
+          paused: boolean
+          reason: string | null
+          updated_at: string
+        }
+        Insert: {
+          id: string
+          paused?: boolean
+          reason?: string | null
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          paused?: boolean
+          reason?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       audit_logs: {
         Row: {
           action: string
@@ -613,6 +634,54 @@ export type Database = {
             foreignKeyName: "shipment_timelines_shipment_id_fkey"
             columns: ["shipment_id"]
             isOneToOne: false
+            referencedRelation: "shipments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      shipment_workflow: {
+        Row: {
+          ai_result: Json | null
+          ai_status: string
+          aju_number: string | null
+          checked_at: string | null
+          draft_document_id: string | null
+          shipment_id: string
+          stage: string
+          updated_at: string
+        }
+        Insert: {
+          ai_result?: Json | null
+          ai_status?: string
+          aju_number?: string | null
+          checked_at?: string | null
+          draft_document_id?: string | null
+          shipment_id: string
+          stage?: string
+          updated_at?: string
+        }
+        Update: {
+          ai_result?: Json | null
+          ai_status?: string
+          aju_number?: string | null
+          checked_at?: string | null
+          draft_document_id?: string | null
+          shipment_id?: string
+          stage?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shipment_workflow_draft_document_id_fkey"
+            columns: ["draft_document_id"]
+            isOneToOne: false
+            referencedRelation: "shipment_documents"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "shipment_workflow_shipment_id_fkey"
+            columns: ["shipment_id"]
+            isOneToOne: true
             referencedRelation: "shipments"
             referencedColumns: ["id"]
           },
