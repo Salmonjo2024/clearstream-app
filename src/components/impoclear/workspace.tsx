@@ -48,7 +48,7 @@ export function Workspace() {
     {sidebarOpen && <Button variant="ghost" className="fixed inset-0 z-30 h-auto w-auto rounded-none bg-overlay lg:hidden" onClick={closeSidebar} aria-label="Tutup navigasi" />}
     <aside className={`sidebar lg:translate-x-0 ${sidebarOpen?"translate-x-0":"-translate-x-full"}`}>
       <div className="flex h-16 items-center justify-between border-b border-sidebar-border px-5">
-        <div className="flex items-center gap-3"><div className="brand-mark"><ShipWheel/></div><p className="font-display font-bold">Customate69</p></div>
+        <div className="flex items-center gap-3"><div className="brand-mark"><ShipWheel/></div><p className="font-display font-bold">CustomLink Enterprise</p></div>
         <Button variant="ghost" size="icon" className="text-sidebar-foreground lg:hidden" onClick={closeSidebar}><X/></Button>
       </div>
       <nav className="flex-1 overflow-y-auto px-3 py-5">

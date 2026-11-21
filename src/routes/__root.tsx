@@ -79,10 +79,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Customate69" },
+      { title: "CustomLink Enterprise" },
       { name: "description", content: "Sistem customs clearance dan logistics management impor Indonesia." },
-      { name: "author", content: "Customate69" },
-      { property: "og:title", content: "Customate69" },
+      { name: "author", content: "CustomLink Enterprise" },
+      { property: "og:title", content: "CustomLink Enterprise" },
       { property: "og:description", content: "Kelola customs clearance dari dokumen hingga delivery." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
