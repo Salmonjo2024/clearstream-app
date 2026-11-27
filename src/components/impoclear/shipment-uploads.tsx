@@ -18,8 +18,9 @@ export async function uploadDocuments(shipmentId:string,group:typeof documentGro
     const path=`${shipmentId}/${crypto.randomUUID()}.pdf`;
     const {error}=await supabase.storage.from("shipment-documents").upload(path,file,{contentType:"application/pdf"});
     if(error) throw new Error(error.message);
-    try { await registerDocument({data:{shipmentId,group,path,name:file.name,aju,batch}}); }
-    catch(e) {await supabase.storage.from("shipment-documents").remove([path]); throw e;}
+     // Files are append-only, including failed registrations; never delete a
+     // file on an ambiguous response because the transaction may have committed.
+     await registerDocument({data:{shipmentId,group,path,name:file.name,...(aju ? {aju} : {}),batch}});
   }
 }
 export function PDFPicker({label,files,onChange,multiple=false}:{label:string;files:File[];onChange:(files:File[])=>void;multiple?:boolean}) {

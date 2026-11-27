@@ -28,12 +28,10 @@ function AuthPage() {
 
   async function submit(e: React.FormEvent) {
     e.preventDefault(); setLoading(true);
-    const result = mode === "signin"
-      ? await supabase.auth.signInWithPassword({ email: form.email, password: form.password })
-      : await supabase.auth.signUp({ email: form.email, password: form.password, options: { data: { full_name: form.name }, emailRedirectTo: window.location.origin + "/dashboard" } });
+    if (mode === "signup") { setLoading(false); toast.error("Pendaftaran hanya melalui undangan administrator."); return; }
+    const result = await supabase.auth.signInWithPassword({ email: form.email, password: form.password });
     setLoading(false);
     if (result.error) { toast.error(result.error.message); return; }
-    if (mode === "signup" && !result.data.session) { toast.success("Periksa email Anda untuk mengonfirmasi akun."); return; }
     navigate({ to: "/dashboard" });
   }
 

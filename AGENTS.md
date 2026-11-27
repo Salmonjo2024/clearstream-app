@@ -14,3 +14,6 @@
 - Store uploads in private shipment-scoped storage and register their destination and batch in document metadata, so corrections replace the comparison batch without deleting audit history.
 - External portal links are manual handoffs until official API contracts are supplied; never simulate successful transmission.
 - Build PIB workspace rows from the authenticated query's latest persisted PIB and workflow Aju, never demo records or invented external sync; this keeps the workspace traceable to accessible records.
+- Register documents and versioned PIB drafts through the service-only transactional RPC after caller-scoped file validation; this keeps documents, workflow and trigger audit atomic and preserves immutable upload history.
+- Change shipment status and send invitations only through authenticated server functions with database-backed role checks; direct user writes must not bypass these boundaries.
+- Run database access tests with `bun test --timeout 120000 src/lib/database-security.test.ts`; these exercise disposable authenticated accounts and real private uploads, not simulated RLS or changes to existing user roles.

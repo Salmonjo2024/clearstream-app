@@ -939,7 +939,78 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      register_shipment_document: {
+        Args: {
+          p_actor: string
+          p_aju?: string
+          p_batch: string
+          p_group: string
+          p_name: string
+          p_path: string
+          p_shipment: string
+        }
+        Returns: {
+          document_type: string
+          file_name: string
+          id: string
+          notes: string | null
+          shipment_id: string
+          status: string
+          storage_path: string | null
+          uploaded_at: string
+          uploaded_by: string | null
+          verified_at: string | null
+          verified_by: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "shipment_documents"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      set_shipment_status: {
+        Args: {
+          p_actor: string
+          p_shipment: string
+          p_status: Database["public"]["Enums"]["shipment_status"]
+        }
+        Returns: {
+          assigned_cs: string | null
+          assigned_pib: string | null
+          bl_awb_no: string | null
+          container_no: string | null
+          created_at: string
+          created_by: string | null
+          currency: string
+          customer_id: string
+          customs_route: Database["public"]["Enums"]["customs_route"]
+          customs_value: number
+          destination: string
+          eta: string | null
+          free_time_end: string | null
+          goods_description: string | null
+          hs_code: string | null
+          id: string
+          lot_no: string | null
+          origin: string
+          port_of_discharge: string | null
+          port_of_loading: string | null
+          progress: number
+          shipment_no: string
+          status: Database["public"]["Enums"]["shipment_status"]
+          transport_mode: string
+          updated_at: string
+          vessel: string | null
+          voyage: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "shipments"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
     }
     Enums: {
       app_role: "customer" | "cs" | "pib" | "customs" | "operations" | "admin"

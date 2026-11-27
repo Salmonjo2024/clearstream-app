@@ -8,6 +8,13 @@
       "when": 1791610106211,
       "tag": "0000_shipment_document_workflow",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1795747172062,
+      "tag": "0001_harden_customer_access_and_versioned_pib",
+      "breakpoints": true
     }
   ]
 }

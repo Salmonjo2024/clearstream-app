@@ -32,19 +32,21 @@ export const registerDocument = createServerFn({method:"POST"}).middleware([requ
   const {data:file,error:fileError}=await context.supabase.storage.from("shipment-documents").download(data.path);
   if(fileError || !file || file.size===0 || file.size>20*1024*1024) throw new Error("Dokumen tidak tersedia atau melebihi 20 MB.");
   if(await file.slice(0,5).text()!=="%PDF-") throw new Error("Dokumen harus berupa PDF yang valid.");
-  const result=await context.supabase.from("shipment_documents").insert({shipment_id:shipment.id,document_type:data.group,file_name:data.name,storage_path:data.path,uploaded_by:context.userId,notes:data.batch}).select().single();
-  if(result.error) throw new Error(result.error.message);
-  // Elevated writes are restricted to verified workflow transitions, never client-supplied AI results.
+  // Caller-scoped reads above authorize the operation; the service-only RPC
+  // rechecks ownership and commits document, PIB version, workflow and audit together.
   const {supabaseAdmin}=await import("@/integrations/supabase/client.server");
-  if(data.group==="final_draft_pib") {
-    const pib=await supabaseAdmin.from("pib_submissions").insert({shipment_id:shipment.id,pib_number:data.aju ?? null,status:"draft",submitted_by:context.userId});
-    if(pib.error) throw new Error(pib.error.message);
-    const w=await supabaseAdmin.from("shipment_workflow").upsert({shipment_id:shipment.id,stage:"review",aju_number:data.aju ?? null,draft_document_id:result.data.id,ai_status:"unchecked",ai_result:null,checked_at:null});
-    if(w.error) throw new Error(w.error.message);
-  } else if(data.group==="final_document") {
-    const w=await supabaseAdmin.from("shipment_workflow").update({ai_status:"unchecked",ai_result:null,checked_at:null}).eq("shipment_id",shipment.id);
-    if(w.error) throw new Error(w.error.message);
-  }
+  const result=await supabaseAdmin.rpc("register_shipment_document",{p_actor:context.userId,p_shipment:shipment.id,p_group:data.group,p_path:data.path,p_name:data.name,p_batch:data.batch,...(data.aju ? {p_aju:data.aju} : {})});
+  if(result.error) throw new Error(result.error.message);
+  return result.data;
+});
+export const changeShipmentStatus = createServerFn({method:"POST"}).middleware([requireSupabaseAuth]).inputValidator(z.object({shipmentId:z.string().uuid(),status:z.enum(["draft","submitted","need_revision","document_complete","pib_preparation","pib_submitted","customs_processing","sppb_issued","do_released","pickup","delivered","closed"])})).handler(async({data,context})=>{
+  const {data:roles,error}=await context.supabase.from("user_roles").select("role").eq("user_id",context.userId);
+  if(error || !roles?.some(r=>["admin","cs","pib","customs","operations"].includes(r.role))) throw new Error("Akses staf diperlukan.");
+  const {data:shipment}=await context.supabase.from("shipments").select("id").eq("id",data.shipmentId).single();
+  if(!shipment) throw new Error("Shipment tidak dapat diakses.");
+  const {supabaseAdmin}=await import("@/integrations/supabase/client.server");
+  const result=await supabaseAdmin.rpc("set_shipment_status",{p_actor:context.userId,p_shipment:shipment.id,p_status:data.status});
+  if(result.error) throw new Error(result.error.message);
   return result.data;
 });
 export const markReady = createServerFn({method:"POST"}).middleware([requireSupabaseAuth]).inputValidator(z.string().uuid()).handler(async({data,context})=>{
