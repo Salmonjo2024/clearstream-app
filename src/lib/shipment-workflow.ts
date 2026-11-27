@@ -15,5 +15,5 @@ export function queueFor(workflow: { stage: string; ai_status: string } | null |
   if (hasPib || workflow?.stage === "review") return "review";
   return "new";
 }
-export const portalLinks = { unoportal: "https://unoportal.id/automation/ocean-clearance/create-lot", incustoms: "http://incustoms.id/dashboard" };
+export const portalLinks = { unoportal: "https://unoportal.id/automation/ocean-clearance/create-lot", incustoms: "https://incustoms.id/dashboard" };
 export const documentGroups = ["unoportal_bl", "incustoms_document", "final_draft_pib", "final_document"] as const;
