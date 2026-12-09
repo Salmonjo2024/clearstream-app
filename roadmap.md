@@ -7,4 +7,6 @@
 - [x] Add authenticated PDF comparison with persisted results and seven passing workflow tests; live PDF tests confirm matching and mismatching BL data.
 - [x] Verify signed-in create/upload/PIB end-to-end with an isolated PIB-role test account: shipment, both upload groups and two draft versions read back through Customer Service; four persisted documents, versions [1,2], zero runtime errors, and test data removed. Existing user associations/roles were not changed.
 - [x] Apply required package update and verify preview.
+- [x] Expose the app to external assistants (Claude) through an OAuth-protected agent endpoint with a Google sign-in consent page; four read tools generated a valid manifest, the endpoint answers 401 without a token, and the consent page returns to the pending request after login.
+- [ ] Publish the app so an external assistant can actually connect, then share the endpoint link with the friend's Claude.
 - [ ] Automatic portal delivery — blocked by unavailable official API documentation.
