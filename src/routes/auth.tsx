@@ -7,8 +7,11 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable";
+import { oauthReturnPath } from "@/lib/oauth-return-path";
 
 export const Route = createFileRoute("/auth")({
+  // The consent page sends unauthenticated users here with the request to return to.
+  validateSearch: (s: Record<string, unknown>) => ({ next: typeof s["next"] === "string" ? s["next"] : "" }),
   head: () => ({ meta: [
     { title: "Masuk — CustomLink Enterprise" },
     { name: "description", content: "Masuk ke workspace customs clearance dan logistics management CustomLink Enterprise." },
@@ -21,6 +24,7 @@ export const Route = createFileRoute("/auth")({
 
 function AuthPage() {
   const navigate = useNavigate();
+  const { next } = Route.useSearch();
   const [mode, setMode] = useState<"signin" | "signup">("signin");
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -32,13 +36,19 @@ function AuthPage() {
     const result = await supabase.auth.signInWithPassword({ email: form.email, password: form.password });
     setLoading(false);
     if (result.error) { toast.error(result.error.message); return; }
-    navigate({ to: "/dashboard" });
+    if (next) window.location.assign(oauthReturnPath(next));
+    else navigate({ to: "/dashboard" });
   }
 
   async function googleSignIn() {
-    const result = await lovable.auth.signInWithOAuth("google", { redirect_uri: window.location.origin });
+    // Keep the pending agent authorization: return to the consent page, not to "/".
+    const target = next ? new URL(oauthReturnPath(next), window.location.origin).href : window.location.origin;
+    const result = await lovable.auth.signInWithOAuth("google", { redirect_uri: target });
     if (result.error) toast.error(result.error.message);
-    if (!result.redirected && !result.error) navigate({ to: "/dashboard" });
+    if (!result.redirected && !result.error) {
+      if (next) window.location.assign(oauthReturnPath(next));
+      else navigate({ to: "/dashboard" });
+    }
   }
 
   return <main className="auth-shell min-h-screen">

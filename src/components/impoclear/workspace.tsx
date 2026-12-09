@@ -21,6 +21,8 @@ import { Progress } from "@/components/ui/progress";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { supabase } from "@/integrations/supabase/client";
 import { useWorkspace } from "@/stores/workspace";
+import { runWebMCPTool } from "@/lib/webmcp-telemetry";
+import { useWebMCP } from "use-webmcp-tool";
 import { demoShipments, monthlyData, statusLabel, type Shipment } from "./data";
 
 const nav = [
@@ -41,7 +43,53 @@ export function Workspace() {
   const title = ({ overview:"Executive Overview", shipments:"All Shipments", cs:"Customer Service Workspace", pib:"PIB & Customs Workspace", customs:"CEISA 4.0 Simulator", operations:"DO & Operations", exceptions:"Exception Control" } as Record<string,string>)[view] ?? "Executive Overview";
   const filtered = useMemo(()=>shipments.filter(s => (s.shipment_no+s.customer+s.container_no).toLowerCase().includes(query.toLowerCase())),[shipments,query]);
 
-  async function signOut(){ await supabase.auth.signOut(); navigate({to:"/auth"}); }
+  const sections = ["overview","shipments","cs","pib","customs","operations","exceptions"] as const;
+
+  useWebMCP({
+    name: "list_shipments_on_screen",
+    description: "List the shipments currently matching the workspace search box.",
+    inputSchema: { type: "object", properties: {}, additionalProperties: false },
+    annotations: { readOnlyHint: true, untrustedContentHint: true },
+    execute: () => runWebMCPTool("list_shipments_on_screen", () =>
+      filtered.length === 0
+        ? "Tidak ada shipment yang cocok."
+        : filtered.map(s => `${s.shipment_no} | ${s.customer} | ${statusLabel[s.status] ?? s.status} | ETA ${s.eta} | ${s.container_no ?? "-"}`).join("\n")),
+  });
+
+  useWebMCP({
+    name: "search_shipments",
+    description: "Type into the workspace search box to narrow the shipment list. Pass an empty string to clear the search.",
+    inputSchema: {
+      type: "object",
+      properties: { query: { type: "string", description: "Text to search for: shipment number, customer name or container number." } },
+      required: ["query"],
+      additionalProperties: false,
+    },
+    annotations: { untrustedContentHint: true },
+    execute: ({ query: text }: { query: string }) => runWebMCPTool("search_shipments", () => {
+      if (typeof text !== "string") throw new Error("query harus berupa teks.");
+      setQuery(text);
+      return text.trim() ? `Mencari "${text}".` : "Pencarian dikosongkan.";
+    }),
+  });
+
+  useWebMCP({
+    name: "open_workspace_section",
+    description: "Open a workspace section: overview, shipments, cs, pib, customs, operations, or exceptions.",
+    inputSchema: {
+      type: "object",
+      properties: { section: { type: "string", enum: [...sections], description: "Which workspace section to open." } },
+      required: ["section"],
+      additionalProperties: false,
+    },
+    execute: ({ section }: { section: string }) => runWebMCPTool("open_workspace_section", () => {
+      if (!(sections as readonly string[]).includes(section)) throw new Error("Bagian tidak dikenal; pilih overview, shipments, cs, pib, customs, operations, atau exceptions.");
+      setView(section as View);
+      return `Membuka bagian ${section}.`;
+    }),
+  });
+
+  async function signOut(){ await supabase.auth.signOut(); navigate({to:"/auth", search:{next:""}}); }
 
 
   return <div className="min-h-screen bg-workspace">

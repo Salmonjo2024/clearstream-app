@@ -9,14 +9,24 @@ import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { queueFor, comparisonSchema } from "@/lib/shipment-workflow";
 import { checkDocuments, markReady } from "@/lib/shipments.functions";
+import { runWebMCPTool } from "@/lib/webmcp-telemetry";
+import { useWebMCP } from "use-webmcp-tool";
 import type { WorkspaceData } from "@/lib/workspace-query";
 import { PDFPicker, uploadDocuments } from "./shipment-uploads";
 
 export function CustomerService({data,query=""}:{data:WorkspaceData;query?:string}) {
   const columns=[{id:"new",title:"New Shipment",tone:"info"},{id:"review",title:"Under Review",tone:"warning"},{id:"ready",title:"Ready for PIB",tone:"success"},{id:"missing",title:"Missing Document",tone:"danger"}];
   const rows=data.shipments.filter(s=>(s.shipment_no+(s.customers?.name??"")+(s.container_no??"")).toLowerCase().includes(query.toLowerCase()));
-  return <div className="grid gap-4 md:grid-cols-2 2xl:grid-cols-4 animate-enter">{columns.map(c=>{
-    const shipments=rows.filter(s=>queueFor(data.workflows.find(w=>w.shipment_id===s.id),data.pibs.some(p=>p.shipment_id===s.id))===c.id);
+  const queued=columns.map(c=>({column:c,shipments:rows.filter(s=>queueFor(data.workflows.find(w=>w.shipment_id===s.id),data.pibs.some(p=>p.shipment_id===s.id))===c.id)}));
+  useWebMCP({
+    name: "list_service_queue_columns",
+    description: "Read the four Customer Service columns on screen: New Shipment, Under Review, Ready for PIB, Missing Document.",
+    inputSchema: { type: "object", properties: {}, additionalProperties: false },
+    annotations: { readOnlyHint: true, untrustedContentHint: true },
+    execute: () => runWebMCPTool("list_service_queue_columns", () =>
+      queued.map(q => `${q.column.title} (${q.shipments.length})\n${q.shipments.length === 0 ? "- kosong" : q.shipments.map(s => `  ${s.shipment_no} | ${s.customers?.name ?? "-"}`).join("\n")}`).join("\n\n")),
+  });
+  return <div className="grid gap-4 md:grid-cols-2 2xl:grid-cols-4 animate-enter">{queued.map(({column:c,shipments})=>{
     return <section key={c.id} className="min-w-0"><div className="mb-4 flex items-center justify-between border-b pb-3"><h2 className="flex items-center gap-2 text-sm font-semibold"><span className={`stage-dot tone-${c.tone}`}/>{c.title}</h2><Badge variant="secondary">{shipments.length}</Badge></div><div className="space-y-3">{shipments.map(s=>{
       const w=data.workflows.find(w=>w.shipment_id===s.id), parsed=comparisonSchema.safeParse(w?.ai_result);
       const files=data.documents.filter(d=>d.shipment_id===s.id);

@@ -1,0 +1,144 @@
+{
+  "version": 1,
+  "sdk_version": "3.6.3",
+  "path": "/mcp",
+  "auth": {
+    "type": "oauth",
+    "issuer": "https://hfrikhzvqcwqszfdqfdo.supabase.co/auth/v1",
+    "require_oauth_client_claim": true,
+    "accepted_audiences": [
+      "authenticated"
+    ]
+  },
+  "mcp": {
+    "server": {
+      "name": "customlink-enterprise",
+      "version": "0.1.0",
+      "title": "CustomLink Enterprise"
+    },
+    "tools": [
+      {
+        "name": "list_shipments",
+        "title": "List shipments",
+        "description": "List shipments the signed-in user may see, newest first. Call this before get_shipment so a real shipment id is used.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "status": {
+              "type": "string",
+              "enum": [
+                "draft",
+                "submitted",
+                "need_revision",
+                "document_complete",
+                "pib_preparation",
+                "pib_submitted",
+                "customs_processing",
+                "sppb_issued",
+                "do_released",
+                "pickup",
+                "delivered",
+                "closed"
+              ],
+              "description": "Return only shipments in this customs status."
+            },
+            "search": {
+              "type": "string",
+              "maxLength": 120,
+              "description": "Case-insensitive match on shipment number, container number or BL/AWB number."
+            },
+            "limit": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "description": "Maximum shipments to return. Defaults to 20."
+            }
+          },
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "get_shipment",
+        "title": "Get shipment detail",
+        "description": "Read one shipment's customs status, workflow stage, AI document-check result, latest PIB version and stored documents. Accepts a shipment id or a shipment number.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "reference": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120,
+              "description": "Shipment id (uuid) from list_shipments, or a shipment number such as IC-2609-0839."
+            }
+          },
+          "required": [
+            "reference"
+          ],
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "list_service_queue",
+        "title": "List customer service queue",
+        "description": "Read the four Customer Service queues (New Shipment, Under Review, Ready for PIB, Missing Document) as the app computes them from persisted workflow, PIB and AI check state.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "limit": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "description": "Maximum shipments per queue. Defaults to 25."
+            }
+          },
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "list_pib_aju",
+        "title": "List PIB and Aju",
+        "description": "Read the PIB & Customs workspace list: the latest persisted PIB per accessible shipment together with its Aju number, as shown on the PIB & Customs page.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "limit": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "description": "Maximum shipments scanned for PIB records. Defaults to 50."
+            }
+          },
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      }
+    ]
+  }
+}
