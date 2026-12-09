@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { documentGroups } from "./shipment-workflow";
+export { inviteUser } from "./admin-invitations.functions";
 
 export const workspaceData = createServerFn({ method: "GET" }).middleware([requireSupabaseAuth]).handler(async ({context}) => {
   const [shipments, customers, documents, workflows, pibs, roles] = await Promise.all([

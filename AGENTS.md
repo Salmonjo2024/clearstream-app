@@ -17,3 +17,4 @@
 - Register documents and versioned PIB drafts through the service-only transactional RPC after caller-scoped file validation; this keeps documents, workflow and trigger audit atomic and preserves immutable upload history.
 - Change shipment status and send invitations only through authenticated server functions with database-backed role checks; direct user writes must not bypass these boundaries.
 - Run database access tests with `bun test --timeout 120000 src/lib/database-security.test.ts`; these exercise disposable authenticated accounts and real private uploads, not simulated RLS or changes to existing user roles.
+- Keep future schema changes additive and compatible with existing readers/writers; adding nullable/defaulted replacements and backfilling avoids interrupting deployed workflows.
