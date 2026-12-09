@@ -3,6 +3,7 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { workspaceQuery } from "@/lib/workspace-query";
 import { CreateShipmentDialog } from "./shipment-uploads";
 import { CustomerService } from "./customer-service";
+import { InviteUserDialog } from "./invite-user";
 import { PIBWorkspace } from "./pib-workspace";
 import { pibWorkspaceRows } from "@/lib/pib-workspace";
 import { useNavigate } from "@tanstack/react-router";
@@ -108,7 +109,7 @@ export function Workspace() {
       <header className="sticky top-0 z-20 flex h-16 items-center gap-4 border-b bg-background/95 px-4 backdrop-blur sm:px-6">
         <Button variant="ghost" size="icon" onClick={toggleSidebar} className="lg:hidden"><Menu/></Button>
         <div className="relative hidden max-w-md flex-1 md:block"><Search className="input-icon"/><Input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Cari shipment, container, customer..." className="border-0 bg-muted pl-10 shadow-none"/></div>
-        <div className="ml-auto flex items-center gap-2"><div className="hidden items-center gap-2 rounded-md border px-3 py-2 text-xs text-muted-foreground sm:flex"><span className="size-2 rounded-full bg-success"/>Systems operational</div><Button variant="ghost" size="icon" aria-label="Notifikasi" className="relative"><Bell/><span className="absolute right-1.5 top-1.5 size-2 rounded-full bg-danger"/></Button><CreateShipmentDialog customers={data.customers}/></div>
+        <div className="ml-auto flex items-center gap-2"><div className="hidden items-center gap-2 rounded-md border px-3 py-2 text-xs text-muted-foreground sm:flex"><span className="size-2 rounded-full bg-success"/>Systems operational</div><Button variant="ghost" size="icon" aria-label="Notifikasi" className="relative"><Bell/><span className="absolute right-1.5 top-1.5 size-2 rounded-full bg-danger"/></Button><InviteUserDialog/><CreateShipmentDialog customers={data.customers}/></div>
       </header>
       <main className="px-4 py-6 sm:px-6 lg:px-8">
         <div className="mb-6 flex flex-wrap items-end justify-between gap-3"><div><p className="mb-1 text-xs font-semibold uppercase text-muted-foreground">Tuesday, 15 September 2026</p><h1 className="font-display text-2xl font-bold sm:text-3xl">{title}</h1></div><div className="flex items-center gap-2"><Button variant="outline" size="sm"><CalendarDays/> 30 hari</Button><Button variant="outline" size="sm"><PanelLeftClose/> Ekspor</Button></div></div>
